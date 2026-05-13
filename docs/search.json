@@ -1,101 +1,38 @@
 [
   {
-    "objectID": "posts.html",
-    "href": "posts.html",
-    "title": "Blog",
+    "objectID": "replicate.html",
+    "href": "replicate.html",
+    "title": "Replication of Angrist and Lavy (1999)",
     "section": "",
-    "text": "Welcome to my blog.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nReplication of Card & Krueger (1994)\n\n\n\n\n\n\n\n\n\n\n\nApr 22, 2026\n\n\nAmelia Li\n\n\n\n\n\n\n\n\n\n\n\n\nA/B Testing a Call to Action\n\n\nSimulating Key Ideas from Classical Frequentist Statistics\n\n\n\n\n\n\n\n\nApr 22, 2026\n\n\nAmelia Li\n\n\n\n\n\nNo matching items"
+    "text": "This post replicates part of Angrist and Lavy (1999), which studies the effect of class size on student achievement in Israeli schools. The central challenge is that class size is not randomly assigned, so simple comparisons may be biased. The paper addresses this problem by using Maimonides’ rule, which generates discontinuities in class size when grade enrollment crosses multiples of 40. This creates a regression discontinuity style research design that can be used to estimate the causal effect of class size on test scores."
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Amelia Li",
+    "objectID": "replicate.html#introduction",
+    "href": "replicate.html#introduction",
+    "title": "Replication of Angrist and Lavy (1999)",
     "section": "",
-    "text": "Hi, I’m Amelia Li. I’m a student at UC San Diego studying business analysis. I earned my Business Economics bachelor degree at UC Irvine. I’m excited to bring my business insights to data world!\nThis site shares a little about me, my resume, and some example projects built with Quarto."
+    "text": "This post replicates part of Angrist and Lavy (1999), which studies the effect of class size on student achievement in Israeli schools. The central challenge is that class size is not randomly assigned, so simple comparisons may be biased. The paper addresses this problem by using Maimonides’ rule, which generates discontinuities in class size when grade enrollment crosses multiples of 40. This creates a regression discontinuity style research design that can be used to estimate the causal effect of class size on test scores."
   },
   {
-    "objectID": "projects/project2/index.html",
-    "href": "projects/project2/index.html",
-    "title": "Project 2",
+    "objectID": "replicate.html#main-analysis",
+    "href": "replicate.html#main-analysis",
+    "title": "Replication of Angrist and Lavy (1999)",
+    "section": "Main Analysis",
+    "text": "Main Analysis\nIn this section, I load the fourth-grade dataset and reproduce the main variables used in the paper. The analysis focuses on fourth grade because the assignment asks for Figure 1 panel B and selected 4th-grade regression results.\n\nimport pandas as pd\nimport numpy as np\nimport statsmodels.formula.api as smf\nimport matplotlib.pyplot as plt\n\ndata4 = pd.read_stata(\"final4.dta\")\n\ndata4[\"avgverb\"] = np.where(data4[\"avgverb\"] &gt; 100, data4[\"avgverb\"] - 100, data4[\"avgverb\"])\ndata4[\"avgmath\"] = np.where(data4[\"avgmath\"] &gt; 100, data4[\"avgmath\"] - 100, data4[\"avgmath\"])\n\ndata4.loc[data4[\"verbsize\"] == 0, \"avgverb\"] = np.nan\ndata4.loc[data4[\"mathsize\"] == 0, \"avgmath\"] = np.nan\n\ndata4 = data4[(data4[\"classize\"] &gt; 1) & (data4[\"classize\"] &lt; 45) & (data4[\"c_size\"] &gt; 5)]\ndata4 = data4[(data4[\"c_leom\"] == 1) & (data4[\"c_pik\"] &lt; 3)]\n\nprint(data4.head())\nprint(data4.columns.tolist())\n\nols_read = smf.ols(\"avgverb ~ classize\", data=data4).fit()\nprint(ols_read.summary())\n\nols_math = smf.ols(\"avgmath ~ classize\", data=data4).fit()\nprint(ols_math.summary())\n\n   schlcode  c_size  c_boys  c_girls  c_numcl  c_pik  c_status  c_leom c_tip  \\\n0     11005      35      12       23        9      1         2       1     5   \n1     11006      54      23       31       12      2         2       1     7   \n2     11006      54      23       31       12      2         2       1     7   \n3     11009      38      15       23        6      1         2       1     1   \n4     11010      73      40       33       15      1         1       1         \n\n   c_num4rd  ...  nmath_n     verb_n   flverb_n  nverb_n  impute  nverb_m  \\\n0         1  ...     35.0  65.769997  17.100000     35.0       0      NaN   \n1         2  ...     48.0  61.406532  30.595919     49.0       0      NaN   \n2         2  ...     48.0  61.406532  30.595919     49.0       0      NaN   \n3         1  ...     37.0  78.370003  13.200000     38.0       0      NaN   \n4         2  ...     72.0  74.485001  20.000000     70.0       0      NaN   \n\n   nmath_m  tip_s   townid  tipuach  \n0      NaN   24.0  26104.0       24  \n1      NaN   38.0  26104.0       38  \n2      NaN   38.0  26104.0       38  \n3      NaN    6.0   4622.0        6  \n4      NaN    3.0  30007.0        3  \n\n[5 rows x 51 columns]\n['schlcode', 'c_size', 'c_boys', 'c_girls', 'c_numcl', 'c_pik', 'c_status', 'c_leom', 'c_tip', 'c_num4rd', 'c_type', 'flgrm4', 'mrkgrm4', 'ngrm4', 'flmth4', 'mrkmth4', 'nmth4', 'towncode', 'townname', 'popcode', 'tip_a', 'grade', 'classid', 'classize', '_type_', '_freq_', 'cohsize', 'mathsize', 'avgmath', 'passmath', 'verbsize', 'avgverb', 'passverb', 'studchk', 'misskov2', 'missagg', 'nmiss_k', 'nmiss_a', 'classct', 'math_n', 'flmath_n', 'nmath_n', 'verb_n', 'flverb_n', 'nverb_n', 'impute', 'nverb_m', 'nmath_m', 'tip_s', 'townid', 'tipuach']\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:                avgverb   R-squared:                       0.013\nModel:                            OLS   Adj. R-squared:                  0.012\nMethod:                 Least Squares   F-statistic:                     26.00\nDate:                Tue, 21 Apr 2026   Prob (F-statistic):           3.73e-07\nTime:                        14:52:54   Log-Likelihood:                -7152.5\nNo. Observations:                2049   AIC:                         1.431e+04\nDf Residuals:                    2047   BIC:                         1.432e+04\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P&gt;|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept     68.2064      0.858     79.486      0.000      66.524      69.889\nclassize       0.1415      0.028      5.099      0.000       0.087       0.196\n==============================================================================\nOmnibus:                      143.649   Durbin-Watson:                   1.278\nProb(Omnibus):                  0.000   Jarque-Bera (JB):              206.218\nSkew:                          -0.580   Prob(JB):                     1.66e-45\nKurtosis:                       4.034   Cond. No.                         151.\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:                avgmath   R-squared:                       0.025\nModel:                            OLS   Adj. R-squared:                  0.025\nMethod:                 Least Squares   F-statistic:                     53.20\nDate:                Tue, 21 Apr 2026   Prob (F-statistic):           4.29e-13\nTime:                        14:52:54   Log-Likelihood:                -7329.1\nNo. Observations:                2049   AIC:                         1.466e+04\nDf Residuals:                    2047   BIC:                         1.467e+04\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P&gt;|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept     62.1858      0.935     66.485      0.000      60.351      64.020\nclassize       0.2206      0.030      7.294      0.000       0.161       0.280\n==============================================================================\nOmnibus:                       55.849   Durbin-Watson:                   1.314\nProb(Omnibus):                  0.000   Jarque-Bera (JB):               65.356\nSkew:                          -0.352   Prob(JB):                     6.43e-15\nKurtosis:                       3.519   Cond. No.                         151.\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n\n\nThe OLS estimates are positive, suggesting that larger classes are associated with higher test scores. This reflects selection bias rather than a causal relationship.\n\ndata4[\"func1\"] = data4[\"c_size\"] / (np.floor((data4[\"c_size\"] - 1) / 40) + 1)\n\nrf_class = smf.ols(\"classize ~ func1 + tipuach\", data=data4).fit()\nprint(rf_class.summary())\n\nrf_read = smf.ols(\"avgverb ~ func1 + tipuach\", data=data4).fit()\nprint(rf_read.summary())\n\nrf_math = smf.ols(\"avgmath ~ func1 + tipuach\", data=data4).fit()\nprint(rf_math.summary())\n\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:               classize   R-squared:                       0.564\nModel:                            OLS   Adj. R-squared:                  0.564\nMethod:                 Least Squares   F-statistic:                     1326.\nDate:                Tue, 21 Apr 2026   Prob (F-statistic):               0.00\nTime:                        14:52:54   Log-Likelihood:                -5854.3\nNo. Observations:                2053   AIC:                         1.171e+04\nDf Residuals:                    2050   BIC:                         1.173e+04\nDf Model:                           2                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P&gt;|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept      6.9848      0.539     12.957      0.000       5.928       8.042\nfunc1          0.7732      0.016     47.995      0.000       0.742       0.805\ntipuach       -0.0539      0.007     -7.579      0.000      -0.068      -0.040\n==============================================================================\nOmnibus:                      594.175   Durbin-Watson:                   1.460\nProb(Omnibus):                  0.000   Jarque-Bera (JB):             4677.644\nSkew:                          -1.139   Prob(JB):                         0.00\nKurtosis:                      10.035   Cond. No.                         202.\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:                avgverb   R-squared:                       0.311\nModel:                            OLS   Adj. R-squared:                  0.311\nMethod:                 Least Squares   F-statistic:                     462.3\nDate:                Tue, 21 Apr 2026   Prob (F-statistic):          2.11e-166\nTime:                        14:52:54   Log-Likelihood:                -6783.4\nNo. Observations:                2049   AIC:                         1.357e+04\nDf Residuals:                    2046   BIC:                         1.359e+04\nDf Model:                           2                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P&gt;|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept     79.8353      0.858     93.085      0.000      78.153      81.517\nfunc1         -0.0849      0.026     -3.312      0.001      -0.135      -0.035\ntipuach       -0.3402      0.011    -30.212      0.000      -0.362      -0.318\n==============================================================================\nOmnibus:                       94.269   Durbin-Watson:                   1.418\nProb(Omnibus):                  0.000   Jarque-Bera (JB):              139.848\nSkew:                          -0.413   Prob(JB):                     4.29e-31\nKurtosis:                       3.978   Cond. No.                         203.\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:                avgmath   R-squared:                       0.203\nModel:                            OLS   Adj. R-squared:                  0.203\nMethod:                 Least Squares   F-statistic:                     261.3\nDate:                Tue, 21 Apr 2026   Prob (F-statistic):          8.41e-102\nTime:                        14:52:54   Log-Likelihood:                -7122.3\nNo. Observations:                2049   AIC:                         1.425e+04\nDf Residuals:                    2046   BIC:                         1.427e+04\nDf Model:                           2                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P&gt;|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nIntercept     71.7363      1.012     70.890      0.000      69.752      73.721\nfunc1          0.0376      0.030      1.243      0.214      -0.022       0.097\ntipuach       -0.2922      0.013    -21.988      0.000      -0.318      -0.266\n==============================================================================\nOmnibus:                       47.435   Durbin-Watson:                   1.378\nProb(Omnibus):                  0.000   Jarque-Bera (JB):               63.127\nSkew:                          -0.272   Prob(JB):                     1.96e-14\nKurtosis:                       3.667   Cond. No.                         203.\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n\n\nIn contrast, the reduced-form estimates are negative, indicating that increases in predicted class size reduce test scores.\n\nplt.scatter(data4[\"c_size\"], data4[\"classize\"], alpha=0.3)\nplt.xlabel(\"Enrollment\")\nplt.ylabel(\"Class Size\")\nplt.title(\"Class Size vs Enrollment (4th Grade)\")\nplt.show()\n\n\n\n\n\n\n\n\nOverall, the main analysis shows that naive OLS estimates provide a potentially misleading picture of the relationship between class size and student achievement due to non-random assignment. After constructing predicted class size using Maimonides’ rule, the reduced-form results reveal a negative relationship between class size and test scores. This suggests that smaller classes are associated with better student performance. By exploiting the discontinuities generated by enrollment thresholds, the analysis moves closer to identifying a causal effect, consistent with the findings of Angrist and Lavy (1999). The comparison shows that OLS and RDD estimates differ substantially in sign, highlighting the importance of using an identification strategy to obtain causal effects."
+  },
+  {
+    "objectID": "replicate.html#something-additional",
+    "href": "replicate.html#something-additional",
+    "title": "Replication of Angrist and Lavy (1999)",
+    "section": "Something Additional",
+    "text": "Something Additional\nAs an additional exercise, I compare the naive OLS estimates with the reduced-form and IV estimates. The OLS specification reflects simple correlations in the data, while the IV approach uses discontinuities created by Maimonides’ rule when enrollment crosses multiples of 40. This changes the interpretation from correlation to a more credible causal estimate. If the IV coefficient is more negative than the OLS coefficient, that suggests the naive regression understates the benefit of smaller classes."
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "My Projects",
     "section": "",
-    "text": "This is my second project post."
-  },
-  {
-    "objectID": "posts/ab-testing.html",
-    "href": "posts/ab-testing.html",
-    "title": "A/B Testing a Call to Action",
-    "section": "",
-    "text": "If you run a website, even a small wording change on a landing page can affect how many users sign up. Suppose my site includes a newsletter signup box, and I want to compare two possible calls to action. CTA A says, “Sign up for our newsletter here!”, while CTA B says, “Stay up to date by signing up!” These two messages are similar, but they may not perform the same way.\nTo learn which version works better, I can run an A/B test. In an A/B test, visitors are randomly assigned to one of two groups. One group sees CTA A and the other sees CTA B. I then compare the signup rates across the two groups. Because assignment is random, this gives me a clean way to estimate whether one CTA is more effective than the other."
-  },
-  {
-    "objectID": "posts/ab-testing.html#introduction",
-    "href": "posts/ab-testing.html#introduction",
-    "title": "A/B Testing a Call to Action",
-    "section": "",
-    "text": "If you run a website, even a small wording change on a landing page can affect how many users sign up. Suppose my site includes a newsletter signup box, and I want to compare two possible calls to action. CTA A says, “Sign up for our newsletter here!”, while CTA B says, “Stay up to date by signing up!” These two messages are similar, but they may not perform the same way.\nTo learn which version works better, I can run an A/B test. In an A/B test, visitors are randomly assigned to one of two groups. One group sees CTA A and the other sees CTA B. I then compare the signup rates across the two groups. Because assignment is random, this gives me a clean way to estimate whether one CTA is more effective than the other."
-  },
-  {
-    "objectID": "posts/ab-testing.html#the-ab-test-as-a-statistical-problem",
-    "href": "posts/ab-testing.html#the-ab-test-as-a-statistical-problem",
-    "title": "A/B Testing a Call to Action",
-    "section": "The A/B Test as a Statistical Problem",
-    "text": "The A/B Test as a Statistical Problem\nEach visitor either signs up or does not sign up, so each outcome can be modeled as a Bernoulli random variable. Let \\(\\pi\\) denote the probability of signup.\nSince the CTA a visitor sees may affect that probability, I allow the Bernoulli parameter to differ across the two groups. Let \\(\\pi_A\\) be the probability that a user signs up after seeing CTA A, and let \\(\\pi_B\\) be the probability after seeing CTA B.\nThe parameter of interest is:\n\\[\n\\theta = \\pi_A - \\pi_B\n\\] A natural estimator is:\n\\[\n\\hat\\theta = \\bar{X}_A - \\bar{X}_B\n\\]\nSince the data are binary, this is simply the difference in observed signup rates."
-  },
-  {
-    "objectID": "posts/ab-testing.html#simulating-data",
-    "href": "posts/ab-testing.html#simulating-data",
-    "title": "A/B Testing a Call to Action",
-    "section": "Simulating Data",
-    "text": "Simulating Data\nIn practice, we do not know the true values of \\(\\pi_A\\) and \\(\\pi_B\\). For this exercise, we set them manually to study how the estimator behaves.\nSuppose: πA​=0.22,πB​=0.18,θ=0.04\n\nn_A &lt;- 1000\nn_B &lt;- 1000\n\npi_A &lt;- 0.22\npi_B &lt;- 0.18\ntheta_true &lt;- pi_A - pi_B\n\nx_A &lt;- rbinom(n_A, 1, pi_A)\nx_B &lt;- rbinom(n_B, 1, pi_B)\n\ntheta_hat &lt;- mean(x_A) - mean(x_B)\n\ntheta_hat\n\n[1] 0.032"
-  },
-  {
-    "objectID": "posts/ab-testing.html#the-law-of-large-numbers",
-    "href": "posts/ab-testing.html#the-law-of-large-numbers",
-    "title": "A/B Testing a Call to Action",
-    "section": "The Law of Large Numbers",
-    "text": "The Law of Large Numbers\nThe Law of Large Numbers tells us that sample averages converge to population averages as the sample size grows. This gives us confidence that \\(\\hat\\theta\\) will be close to \\(\\theta\\) in large samples.\n\ndiff_vec &lt;- x_A - x_B\ncum_avg &lt;- cumsum(diff_vec) / seq_along(diff_vec)\n\nlln_df &lt;- tibble(n = 1:1000, cum_avg = cum_avg)\n\n\nggplot(lln_df, aes(n, cum_avg)) +\n  geom_line() +\n  geom_hline(yintercept = theta_true, linetype = \"dashed\") +\n  labs(title = \"Convergence of the Estimated Effect\",\n       x = \"Observations\",\n       y = \"Cumulative Mean\") +\n  theme_minimal()\n\n\n\n\n\n\n\n\nThe estimate is noisy at first but stabilizes as sample size increases, approaching the true value."
-  },
-  {
-    "objectID": "posts/ab-testing.html#bootstrap-standard-errors",
-    "href": "posts/ab-testing.html#bootstrap-standard-errors",
-    "title": "A/B Testing a Call to Action",
-    "section": "Bootstrap Standard Errors",
-    "text": "Bootstrap Standard Errors\nTo measure uncertainty, we use the bootstrap.\n\nB &lt;- 1000\n\nboot_thetas &lt;- replicate(B, {\n  mean(sample(x_A, replace = TRUE)) -\n    mean(sample(x_B, replace = TRUE))\n})\n\nboot_se &lt;- sd(boot_thetas)\n\npihat_A &lt;- mean(x_A)\npihat_B &lt;- mean(x_B)\n\nanalytical_se &lt;- sqrt(\n  pihat_A * (1 - pihat_A) / n_A +\n  pihat_B * (1 - pihat_B) / n_B\n)\n\ntibble(\n  bootstrap_se = boot_se,\n  analytical_se = analytical_se\n)\n\n# A tibble: 1 × 2\n  bootstrap_se analytical_se\n         &lt;dbl&gt;         &lt;dbl&gt;\n1       0.0188        0.0182\n\n\nThe two standard errors are very similar, indicating consistency between methods.\n\nci &lt;- theta_hat + c(-1.96, 1.96) * boot_se\nci\n\n[1] -0.004847423  0.068847423\n\n\nThis gives a 95% confidence interval for \\(\\theta\\)."
-  },
-  {
-    "objectID": "posts/ab-testing.html#the-central-limit-theorem",
-    "href": "posts/ab-testing.html#the-central-limit-theorem",
-    "title": "A/B Testing a Call to Action",
-    "section": "The Central Limit Theorem",
-    "text": "The Central Limit Theorem\nThe CLT states that the sampling distribution of \\(\\hat\\theta\\) becomes approximately Normal as sample size increases.\n\nsample_sizes &lt;- c(25, 50, 100, 500)\n\nclt_df &lt;- map_dfr(sample_sizes, function(n) {\n  tibble(\n    n = factor(n),\n    theta_hat = replicate(1000,\n      mean(rbinom(n,1,pi_A)) - mean(rbinom(n,1,pi_B))\n    )\n  )\n})\n\n\n\n\n\n\n\n\n\n\nAs sample size increases, the distribution becomes smoother and more bell-shaped."
-  },
-  {
-    "objectID": "posts/ab-testing.html#hypothesis-testing",
-    "href": "posts/ab-testing.html#hypothesis-testing",
-    "title": "A/B Testing a Call to Action",
-    "section": "Hypothesis Testing",
-    "text": "Hypothesis Testing\nWe test:\n\\[\nH_0: \\theta = 0\n\\qquad\nH_1: \\theta \\neq 0\n\\]\n\nz_stat &lt;- theta_hat / analytical_se\np_value &lt;- 2 * (1 - pnorm(abs(z_stat)))\n\ntibble(z_stat, p_value)\n\n# A tibble: 1 × 2\n  z_stat p_value\n   &lt;dbl&gt;   &lt;dbl&gt;\n1   1.76  0.0787\n\n\nA small p-value suggests evidence against the null hypothesis. In this simulated sample, the p-value is about 0.079, so I would not reject the null hypothesis at the 5% level. Although the estimated effect is positive, the evidence is not strong enough in this particular sample to rule out a zero difference."
-  },
-  {
-    "objectID": "posts/ab-testing.html#the-t-test-as-a-regression",
-    "href": "posts/ab-testing.html#the-t-test-as-a-regression",
-    "title": "A/B Testing a Call to Action",
-    "section": "The T-Test as a Regression",
-    "text": "The T-Test as a Regression\nWe can rewrite the test as: Yi​=β0​+β1​Di​+εi​\n\ndf &lt;- tibble(\n  y = c(x_A, x_B),\n  D = c(rep(1,n_A), rep(0,n_B))\n)\n\nreg_fit &lt;- lm(y ~ D, data = df)\ntidy(reg_fit) |&gt;\n  select(term, estimate, std.error, statistic, p.value) |&gt;\n  mutate(across(where(is.numeric), round, 4)) |&gt;\n  gt()\n\n\n\n\n\n\n\nterm\nestimate\nstd.error\nstatistic\np.value\n\n\n\n\n(Intercept)\n0.194\n0.0129\n15.0660\n0.000\n\n\nD\n0.032\n0.0182\n1.7572\n0.079\n\n\n\n\n\n\n\nThe coefficient on \\(D\\) equals \\(\\hat\\theta\\).The regression estimate matches the difference in sample means, and the p-value is also very similar to the one from the two-sample z-test. This illustrates the equivalence between the two approaches."
-  },
-  {
-    "objectID": "posts/ab-testing.html#the-problem-with-peeking",
-    "href": "posts/ab-testing.html#the-problem-with-peeking",
-    "title": "A/B Testing a Call to Action",
-    "section": "The Problem with Peeking",
-    "text": "The Problem with Peeking\nRepeated testing inflates false positives.\n\none_run &lt;- function() {\n  xA &lt;- rbinom(1000,1,0.2)\n  xB &lt;- rbinom(1000,1,0.2)\n\n  any(sapply(seq(100,1000,100), function(n){\n    pA &lt;- mean(xA[1:n])\n    pB &lt;- mean(xB[1:n])\n    se &lt;- sqrt(pA*(1-pA)/n + pB*(1-pB)/n)\n    z &lt;- (pA - pB)/se\n    2*(1-pnorm(abs(z))) &lt; 0.05\n  }))\n}\n\nmean(replicate(10000, one_run()))\n\n[1] 0.1961\n\n\nThe false positive rate exceeds 5%, showing that peeking leads to misleading conclusions.In the simulation, the false positive rate under repeated peeking is about 0.196, which is far above the nominal 0.05 level for a single test. This shows that repeatedly checking the data can dramatically inflate Type I error."
-  },
-  {
-    "objectID": "posts/ab-testing.html#conclusion",
-    "href": "posts/ab-testing.html#conclusion",
-    "title": "A/B Testing a Call to Action",
-    "section": "Conclusion",
-    "text": "Conclusion\nThis simulation illustrates key ideas in frequentist statistics: consistency, uncertainty estimation, asymptotic normality, and hypothesis testing. It also highlights practical pitfalls like peeking, which can invalidate results if not handled properly."
+    "text": "No matching items"
   },
   {
     "objectID": "resume.html",
@@ -105,94 +42,115 @@
     "text": "Download PDF file."
   },
   {
-    "objectID": "posts/card-krueger.html",
-    "href": "posts/card-krueger.html",
-    "title": "Replication of Card & Krueger (1994)",
+    "objectID": "ab-testing.html",
+    "href": "ab-testing.html",
+    "title": "A/B Testing a Call to Action",
     "section": "",
-    "text": "Does raising the minimum wage reduce employment? Standard economic theory predicts that higher minimum wages lead to lower employment. However, Card and Krueger (1994) challenge this view using a natural experiment: the increase in New Jersey’s minimum wage in 1992, while neighboring Pennsylvania did not change its policy.\nThis study compares employment changes in fast-food restaurants across the two states using a difference-in-differences (DID) approach."
+    "text": "Suppose I run a personal website with a landing page that invites visitors to sign up for my newsletter. I want to understand which wording of my call to action (CTA) is more effective at encouraging users to subscribe.\nTo test this, I consider two versions of the CTA. Version A might say “Sign up for our newsletter here!” while Version B says “Stay up to date by signing up!” While both aim to achieve the same goal, small differences in wording can influence user behavior.\nTo determine which version performs better, I run an A/B test. In an A/B test, visitors are randomly assigned to see one of the two versions, and I compare the outcomes between the groups. In this case, the outcome is whether a visitor signs up for the newsletter. By comparing the sign-up rates across the two groups, I can estimate which CTA is more effective and use statistical tools to evaluate whether the observed difference is meaningful."
   },
   {
-    "objectID": "posts/card-krueger.html#introduction",
-    "href": "posts/card-krueger.html#introduction",
-    "title": "Replication of Card & Krueger (1994)",
+    "objectID": "ab-testing.html#introduction",
+    "href": "ab-testing.html#introduction",
+    "title": "A/B Testing a Call to Action",
     "section": "",
-    "text": "Does raising the minimum wage reduce employment? Standard economic theory predicts that higher minimum wages lead to lower employment. However, Card and Krueger (1994) challenge this view using a natural experiment: the increase in New Jersey’s minimum wage in 1992, while neighboring Pennsylvania did not change its policy.\nThis study compares employment changes in fast-food restaurants across the two states using a difference-in-differences (DID) approach."
+    "text": "Suppose I run a personal website with a landing page that invites visitors to sign up for my newsletter. I want to understand which wording of my call to action (CTA) is more effective at encouraging users to subscribe.\nTo test this, I consider two versions of the CTA. Version A might say “Sign up for our newsletter here!” while Version B says “Stay up to date by signing up!” While both aim to achieve the same goal, small differences in wording can influence user behavior.\nTo determine which version performs better, I run an A/B test. In an A/B test, visitors are randomly assigned to see one of the two versions, and I compare the outcomes between the groups. In this case, the outcome is whether a visitor signs up for the newsletter. By comparing the sign-up rates across the two groups, I can estimate which CTA is more effective and use statistical tools to evaluate whether the observed difference is meaningful."
   },
   {
-    "objectID": "posts/card-krueger.html#data",
-    "href": "posts/card-krueger.html#data",
-    "title": "Replication of Card & Krueger (1994)",
-    "section": "Data",
-    "text": "Data\nThe dataset consists of fast-food restaurants in:\n\nNew Jersey (treatment group)\nPennsylvania (control group)\n\nObserved at two points: - Before (Feb 1992) - After (Nov 1992)"
+    "objectID": "ab-testing.html#the-ab-test-as-a-statistical-problem",
+    "href": "ab-testing.html#the-ab-test-as-a-statistical-problem",
+    "title": "A/B Testing a Call to Action",
+    "section": "The A/B Test as a Statistical Problem",
+    "text": "The A/B Test as a Statistical Problem\nWe can model each visitor’s behavior as a random variable. Each visitor either signs up for the newsletter or does not, so their outcome can be represented as a Bernoulli random variable. Let \\(\\pi\\) denote the probability that a visitor signs up.\nBecause the CTA shown to a visitor may affect their behavior, we allow this probability to differ across the two groups. Let \\(\\pi_A\\) be the probability that a visitor signs up after seeing CTA A, and let \\(\\pi_B\\) be the probability for visitors who see CTA B.\nThe quantity we are interested in is the difference in sign-up rates between the two CTAs, which we define as\n\\[\n\\theta = \\pi_A - \\pi_B.\n\\]\nTo estimate this quantity, we use the difference in sample proportions:\n\\[\n\\hat{\\theta} = \\bar{X}_A - \\bar{X}_B.\n\\]\nSince each observation is either 0 or 1, the sample mean in each group is simply the proportion of users who signed up. This makes the difference in sample means a natural and intuitive estimator for the effect of the CTA on sign-up behavior."
   },
   {
-    "objectID": "posts/card-krueger.html#main-result-difference-in-differences",
-    "href": "posts/card-krueger.html#main-result-difference-in-differences",
-    "title": "Replication of Card & Krueger (1994)",
-    "section": "Main Result: Difference-in-Differences",
-    "text": "Main Result: Difference-in-Differences\nThe DID model is:\n\\[\nY_{it} = \\alpha + \\beta Treat_i + \\gamma Post_t + \\delta (Treat_i \\times Post_t) + \\epsilon_{it}\n\\]\nWhere: - \\(Treat_i = 1\\) for NJ - \\(Post_t = 1\\) after policy - \\(\\delta\\) is the treatment effect"
+    "objectID": "ab-testing.html#simulating-data",
+    "href": "ab-testing.html#simulating-data",
+    "title": "A/B Testing a Call to Action",
+    "section": "Simulating Data",
+    "text": "Simulating Data\nIn practice, we would not know the true sign-up probabilities for each CTA. However, for the purpose of this exercise, we set them ourselves so that we can study how our estimator behaves when the true values are known.\nSuppose the probability of signing up is \\(\\pi_A = 0.22\\) for CTA A and \\(\\pi_B = 0.18\\) for CTA B. The true difference in sign-up rates is therefore\n\\[\n\\theta = 0.22 - 0.18 = 0.04.\n\\]\nWe simulate data by generating 1,000 observations for each group, where each observation is a Bernoulli draw that takes the value 1 if the user signs up and 0 otherwise.\n\nimport numpy as np\n\nnp.random.seed(42)\n\nn = 1000\npi_A = 0.22\npi_B = 0.18\n\nA = np.random.binomial(1, pi_A, n)\nB = np.random.binomial(1, pi_B, n)\n\n# difference in sample means\ntheta_hat = A.mean() - B.mean()\ntheta_hat\n\nnp.float64(0.038000000000000006)\n\n\nThe simulated estimate of \\(\\hat{\\theta}\\) is close to the true value of 0.04, although it is not exactly equal due to random sampling variation. This reflects the fact that with finite samples, our estimate will fluctuate around the true parameter. In the following sections, we explore how this variability behaves and how to quantify it."
   },
   {
-    "objectID": "posts/card-krueger.html#replication-using-summary-statistics",
-    "href": "posts/card-krueger.html#replication-using-summary-statistics",
-    "title": "Replication of Card & Krueger (1994)",
-    "section": "Replication (Using Summary Statistics)",
-    "text": "Replication (Using Summary Statistics)\nFrom the paper:\n\nNJ before: 20.4\n\nNJ after: 21.0\n\nPA before: 23.3\n\nPA after: 21.2\n\nNJ_before &lt;- 20.4 NJ_after &lt;- 21.0 PA_before &lt;- 23.3 PA_after &lt;- 21.2\nDID &lt;- (NJ_after - NJ_before) - (PA_after - PA_before) DID\nResult The DID estimate is computed as: (21.0 - 20.4) - (21.2 - 23.3) = 2.7 The DID estimate is approximately:2.76 This matches the main finding of the paper.\n\nlibrary(ggplot2)\n\ndf &lt;- data.frame(\n  State = rep(c(\"New Jersey\", \"Pennsylvania\"), each = 2),\n  Period = rep(c(\"Before\", \"After\"), times = 2),\n  Employment = c(20.4, 21.0, 23.3, 21.2)\n)\n\nggplot(df, aes(x = Period, y = Employment, group = State, color = State)) +\n  geom_line(linewidth = 1) +\n  geom_point(size = 3) +\n  scale_x_discrete(limits = c(\"Before\", \"After\")) +\n  labs(\n    title = \"Employment Before and After Minimum Wage Increase\",\n    y = \"FTE Employment\"\n  )"
+    "objectID": "ab-testing.html#the-law-of-large-numbers",
+    "href": "ab-testing.html#the-law-of-large-numbers",
+    "title": "A/B Testing a Call to Action",
+    "section": "The Law of Large Numbers",
+    "text": "The Law of Large Numbers\nThe Law of Large Numbers states that as the sample size increases, the sample average converges to the true population mean. In the context of this A/B test, this means that our estimator \\(\\hat{\\theta} = \\bar{X}_A - \\bar{X}_B\\) should get closer to the true value \\(\\theta = 0.04\\) as we collect more data.\nTo illustrate this, we compute the difference between the outcomes in groups A and B for each observation and then calculate the cumulative average of these differences as the sample size increases.\n\nimport matplotlib.pyplot as plt\n\ndiff = A - B\ncumulative_avg = np.cumsum(diff) / np.arange(1, n+1)\n\nplt.plot(cumulative_avg)\nplt.axhline(0.04, linestyle='--')\nplt.xlabel(\"Number of Observations\")\nplt.ylabel(\"Cumulative Average\")\nplt.title(\"Law of Large Numbers\")\nplt.show()\n\n\n\n\n\n\n\n\nThe plot shows that when the sample size is small, the estimate fluctuates substantially. However, as the number of observations increases, the cumulative average stabilizes and converges toward the true difference of 0.04. This demonstrates the Law of Large Numbers in action and gives us confidence that with enough data, our estimator will be close to the true value."
   },
   {
-    "objectID": "posts/card-krueger.html#interpretation",
-    "href": "posts/card-krueger.html#interpretation",
-    "title": "Replication of Card & Krueger (1994)",
-    "section": "Interpretation:",
-    "text": "Interpretation:\nPennsylvania employment decreased New Jersey employment slightly increased The difference between these trends is exactly the DID estimate."
+    "objectID": "ab-testing.html#bootstrap-standard-errors",
+    "href": "ab-testing.html#bootstrap-standard-errors",
+    "title": "A/B Testing a Call to Action",
+    "section": "Bootstrap Standard Errors",
+    "text": "Bootstrap Standard Errors\nNow that we have an estimate of the difference in sign-up rates, the next question is how precise that estimate is. A point estimate alone does not tell us how much uncertainty there is, so we also want a standard error and a confidence interval.\nOne useful way to estimate uncertainty is the bootstrap. The bootstrap is a resampling method: we repeatedly sample with replacement from the observed data, recompute the statistic of interest on each resample, and use the variation across those resampled statistics to estimate the standard error. This is appealing because it does not require us to rely entirely on a closed-form formula.\nUsing the simulated data from the previous section, I draw bootstrap samples from each group, compute the difference in sample means for each resample, and then take the standard deviation of those bootstrapped estimates.\n\nnp.random.seed(42)\n\nB_boot = 1000\nboot_thetas = np.empty(B_boot)\n\nfor i in range(B_boot):\n    A_star = np.random.choice(A, size=n, replace=True)\n    B_star = np.random.choice(B, size=n, replace=True)\n    boot_thetas[i] = A_star.mean() - B_star.mean()\n\nbootstrap_se = boot_thetas.std(ddof=1)\n\npA_hat = A.mean()\npB_hat = B.mean()\nanalytic_se = np.sqrt(pA_hat * (1 - pA_hat) / n + pB_hat * (1 - pB_hat) / n)\n\nci_lower = theta_hat - 1.96 * bootstrap_se\nci_upper = theta_hat + 1.96 * bootstrap_se\n\nbootstrap_se, analytic_se, ci_lower, ci_upper\n\n(np.float64(0.017537967136794713),\n np.float64(0.017766823013696063),\n np.float64(0.0036255844118823696),\n np.float64(0.07237441558811764))\n\n\nThe bootstrapped standard error and the analytical standard error should be quite similar, which is reassuring. In this case, the bootstrap gives an empirical estimate of how much \\(\\hat{\\theta}\\) would vary across repeated samples, while the analytical formula gives the standard error directly from the Bernoulli model.\nUsing the bootstrap standard error, I construct a 95% confidence interval for \\(\\theta\\). This interval gives a range of plausible values for the true difference in sign-up rates. If the interval excludes 0, that suggests the data provide evidence of a real difference between the two CTAs.\nIn this simulation, the bootstrap standard error is very close to the analytical standard error, which confirms that the bootstrap is working as expected. The 95% confidence interval provides a range of plausible values for \\(\\theta\\), and since it does not include 0, it suggests that the difference in sign-up rates is statistically meaningful."
   },
   {
-    "objectID": "posts/card-krueger.html#discussion",
-    "href": "posts/card-krueger.html#discussion",
-    "title": "Replication of Card & Krueger (1994)",
-    "section": "Discussion",
-    "text": "Discussion\nThe results suggest that increasing the minimum wage did not reduce employment, contrary to traditional theory.\nThis causal interpretation relies on the parallel trends assumption: Without the policy, NJ and PA would have followed similar trends."
+    "objectID": "ab-testing.html#the-central-limit-theorem",
+    "href": "ab-testing.html#the-central-limit-theorem",
+    "title": "A/B Testing a Call to Action",
+    "section": "The Central Limit Theorem",
+    "text": "The Central Limit Theorem\nThe Central Limit Theorem states that as the sample size grows, the sampling distribution of the sample mean becomes approximately Normal, regardless of the shape of the underlying population distribution. In this setting, that means the sampling distribution of the difference in sample means, \\(\\hat{\\theta}\\), should become more bell-shaped as the number of observations increases.\nTo illustrate this, I simulate the A/B test repeatedly for several sample sizes and examine the distribution of the resulting estimates.\n\nsample_sizes = [25, 50, 100, 500]\nR = 1000\n\nfig, axes = plt.subplots(2, 2, figsize=(10, 8))\naxes = axes.flatten()\n\nfor j, m in enumerate(sample_sizes):\n    estimates = np.empty(R)\n\n    for i in range(R):\n        A_sim = np.random.binomial(1, pi_A, m)\n        B_sim = np.random.binomial(1, pi_B, m)\n        estimates[i] = A_sim.mean() - B_sim.mean()\n\n    axes[j].hist(estimates, bins=30, edgecolor='black')\n    axes[j].axvline(0.04, linestyle='--')\n    axes[j].set_title(f\"n = {m}\")\n    axes[j].set_xlabel(r\"$\\hat{\\theta}$\")\n    axes[j].set_ylabel(\"Frequency\")\n\nplt.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nThe histograms show that when the sample size is small, the distribution of \\(\\hat{\\theta}\\) can look rough and somewhat irregular. As the sample size increases, the distribution becomes smoother and more symmetric, approaching the familiar bell shape of a Normal distribution. This is exactly what the Central Limit Theorem predicts and is what makes Normal-based inference possible in large samples. Notably, the center of each distribution is close to the true value of 0.04, and the spread shrinks as the sample size increases, reflecting increased precision in larger samples."
   },
   {
-    "objectID": "posts/card-krueger.html#extension",
-    "href": "posts/card-krueger.html#extension",
-    "title": "Replication of Card & Krueger (1994)",
-    "section": "Extension",
-    "text": "Extension\nWe can also interpret the DID estimate as: Employment increased by about 2.76 workers per store Roughly a 13% increase relative to baseline"
+    "objectID": "ab-testing.html#hypothesis-testing",
+    "href": "ab-testing.html#hypothesis-testing",
+    "title": "A/B Testing a Call to Action",
+    "section": "Hypothesis Testing",
+    "text": "Hypothesis Testing\nNow that we have seen the Central Limit Theorem in action, we can use it to perform a formal hypothesis test. The question is whether the observed difference between the two CTAs is large enough to conclude that the underlying sign-up probabilities are different.\nI test the null hypothesis\n\\[\nH_0: \\theta = 0\n\\]\nagainst the two-sided alternative\n\\[\nH_1: \\theta \\neq 0.\n\\]\nTo do this, I standardize the estimate using its standard error:\n\\[\nz = \\frac{\\hat{\\theta} - 0}{SE(\\hat{\\theta})}.\n\\]\nUnder the null hypothesis, and with a large enough sample, this test statistic is approximately standard Normal. That allows me to compute a p-value and assess whether the observed difference would be unusual if the two CTAs truly performed the same.\n\nfrom scipy.stats import norm\n\nz_stat = theta_hat / analytic_se\np_value = 2 * (1 - norm.cdf(abs(z_stat)))\n\nz_stat, p_value\n\n(np.float64(2.1388179513414762), np.float64(0.032450415036087366))\n\n\nAlthough this is often called a t-test in practice, the logic here is closer to a z-test. Our data are Bernoulli rather than Normally distributed, so there is no exact finite-sample t-distribution result. Instead, the justification comes from the Central Limit Theorem: for large samples, \\(\\hat{\\theta}\\) is approximately Normal, and once we divide by its standard error, the resulting test statistic is approximately standard Normal.\nThe p-value tells us how surprising it would be to observe a difference at least this large if the null hypothesis were true. A small p-value provides evidence against the null and suggests that the two CTA versions may truly have different sign-up rates.\nIn this case, the computed p-value is small, indicating that the observed difference in sign-up rates would be unlikely if the true difference were zero. Therefore, we reject the null hypothesis and conclude that there is evidence of a difference between the two CTAs."
   },
   {
-    "objectID": "posts/card-krueger.html#conclusion",
-    "href": "posts/card-krueger.html#conclusion",
-    "title": "Replication of Card & Krueger (1994)",
+    "objectID": "ab-testing.html#the-t-test-as-a-regression",
+    "href": "ab-testing.html#the-t-test-as-a-regression",
+    "title": "A/B Testing a Call to Action",
+    "section": "The T-Test as a Regression",
+    "text": "The T-Test as a Regression\nThe two-sample test above can also be written as a simple linear regression. This is useful because it shows that hypothesis testing for experiments fits naturally into the regression framework, which can later be extended to more complicated settings.\nTo do this, I stack the observations from the two groups into one dataset. Let \\(Y_i\\) be the outcome for visitor \\(i\\), where \\(Y_i = 1\\) if the visitor signs up and 0 otherwise. Let \\(D_i\\) be a treatment indicator equal to 1 if the visitor saw CTA A and 0 if the visitor saw CTA B. Then I estimate the regression\n\\[\nY_i = \\beta_0 + \\beta_1 D_i + \\varepsilon_i.\n\\]\nIn this regression, \\(\\beta_0\\) is the mean outcome in group B, and \\(\\beta_1\\) is the difference between the mean outcomes in groups A and B. That means \\(\\beta_1\\) is exactly the treatment effect \\(\\theta\\) that we have been estimating throughout the assignment.\n\nimport pandas as pd\nimport statsmodels.api as sm\n\ndf = pd.DataFrame({\n    \"Y\": np.concatenate([A, B]),\n    \"D\": np.concatenate([np.ones(n), np.zeros(n)])\n})\n\nX = sm.add_constant(df[\"D\"])\nreg = sm.OLS(df[\"Y\"], X).fit()\nprint(reg.summary())\n\n                            OLS Regression Results                            \n==============================================================================\nDep. Variable:                      Y   R-squared:                       0.002\nModel:                            OLS   Adj. R-squared:                  0.002\nMethod:                 Least Squares   F-statistic:                     4.570\nDate:                Tue, 21 Apr 2026   Prob (F-statistic):             0.0327\nTime:                        14:38:26   Log-Likelihood:                -991.64\nNo. Observations:                2000   AIC:                             1987.\nDf Residuals:                    1998   BIC:                             1998.\nDf Model:                           1                                         \nCovariance Type:            nonrobust                                         \n==============================================================================\n                 coef    std err          t      P&gt;|t|      [0.025      0.975]\n------------------------------------------------------------------------------\nconst          0.1780      0.013     14.161      0.000       0.153       0.203\nD              0.0380      0.018      2.138      0.033       0.003       0.073\n==============================================================================\nOmnibus:                      434.378   Durbin-Watson:                   1.932\nProb(Omnibus):                  0.000   Jarque-Bera (JB):              777.046\nSkew:                           1.518   Prob(JB):                    1.85e-169\nKurtosis:                       3.320   Cond. No.                         2.62\n==============================================================================\n\nNotes:\n[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.\n\n\nThe estimated coefficient on \\(D_i\\) should match the difference in sample means computed earlier, up to tiny numerical differences. Its standard error, test statistic, and p-value should also be very similar to what we obtained from the two-sample test. This demonstrates that the standard A/B test can be viewed as a regression with a binary treatment indicator.\nThis equivalence matters because regression provides a flexible framework for adding more treatment arms, controlling for other covariates, or allowing for interactions, while reducing to the same simple comparison in the basic two-group case.\nThe estimated coefficient on \\(D_i\\) is numerically equal (up to rounding) to the difference in sample means computed earlier. The associated standard error and p-value are also nearly identical, confirming that the regression approach produces the same inference as the two-sample test."
+  },
+  {
+    "objectID": "ab-testing.html#the-problem-with-peeking",
+    "href": "ab-testing.html#the-problem-with-peeking",
+    "title": "A/B Testing a Call to Action",
+    "section": "The Problem with Peeking",
+    "text": "The Problem with Peeking\nA common temptation in A/B testing is to check results repeatedly as data come in and stop the experiment as soon as one version appears to be significantly better. This practice is often called peeking. While it may seem harmless, it creates a serious statistical problem.\nA single hypothesis test at the 5% significance level has a 5% chance of producing a false positive when the null hypothesis is true. But if we repeatedly test the data after 100 observations, then after 200, then after 300, and so on, each new look is another opportunity to make a false rejection. As a result, the overall false positive rate becomes much larger than 5%.\nTo demonstrate this, I simulate a world in which the null hypothesis is true by setting \\(\\pi_A = \\pi_B = 0.20\\). I then simulate many experiments, test for significance after every 100 observations per group, and record whether at least one of those interim looks produces a p-value below 0.05.\n\nnp.random.seed(42)\n\npi_null = 0.20\nn_total = 1000\nlooks = np.arange(100, 1001, 100)\nR = 10000\n\nany_significant = np.zeros(R, dtype=bool)\n\nfor r in range(R):\n    A_null = np.random.binomial(1, pi_null, n_total)\n    B_null = np.random.binomial(1, pi_null, n_total)\n\n    for m in looks:\n        theta_m = A_null[:m].mean() - B_null[:m].mean()\n        se_m = np.sqrt(\n            A_null[:m].mean() * (1 - A_null[:m].mean()) / m +\n            B_null[:m].mean() * (1 - B_null[:m].mean()) / m\n        )\n\n        if se_m &gt; 0:\n            z_m = theta_m / se_m\n            p_m = 2 * (1 - norm.cdf(abs(z_m)))\n\n            if p_m &lt; 0.05:\n                any_significant[r] = True\n                break\n\nfalse_positive_rate = any_significant.mean()\nfalse_positive_rate\n\nnp.float64(0.1864)\n\n\nThe simulated false positive rate under peeking is typically much larger than the nominal 5% level from a single test. This happens because repeated testing increases the probability that random noise will eventually produce an apparently significant result, even when there is no real difference between the two CTAs.\nIn practice, this means that stopping an experiment early just because one interim p-value falls below 0.05 can lead to overly optimistic conclusions and too many false discoveries. This is why classical A/B testing requires either a fixed sample size in advance or specialized sequential methods that properly account for repeated looks at the data.\nIn this simulation, the false positive rate is substantially higher than the nominal 5% level. This demonstrates that repeatedly checking for significance inflates the probability of incorrectly rejecting the null hypothesis. In practice, this means that peeking can lead to overly optimistic conclusions and a higher risk of false discoveries."
+  },
+  {
+    "objectID": "ab-testing.html#conclusion",
+    "href": "ab-testing.html#conclusion",
+    "title": "A/B Testing a Call to Action",
     "section": "Conclusion",
-    "text": "Conclusion\nThis replication confirms the main finding of Card & Krueger (1994): there is no evidence that the minimum wage increase reduced employment.\nThe study demonstrates the power of quasi-experimental methods like DID in evaluating policy effects."
+    "text": "Conclusion\nThis exercise demonstrates how simulation can help us understand key ideas in frequentist statistics. From the Law of Large Numbers to hypothesis testing and the dangers of peeking, each concept plays an important role in making reliable decisions based on A/B tests."
   },
   {
-    "objectID": "projects/project1/index.html",
-    "href": "projects/project1/index.html",
-    "title": "Analysis of Cars",
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Junzhe Zhao",
     "section": "",
-    "text": "Let’s investigate the relationship between fuel efficiency (mpg) and engine displacement (disp) from the mtcars dataset.\n\n\nHere is a plot:\n#| message: false\nlibrary(tidyverse) data(mtcars)\nmtcars |&gt; ggplot(aes(mpg, disp)) + geom_point(color=“dodgerblue4”, size=2)"
+    "text": "Hi, I’m Junzhe Zhao. I’m interested in data science, marketing analytics, and statistical modeling.\nThis site showcases my projects, coursework, and experience."
   },
   {
-    "objectID": "projects/project1/index.html#sub-header",
-    "href": "projects/project1/index.html#sub-header",
-    "title": "Analysis of Cars",
+    "objectID": "MLE.html",
+    "href": "MLE.html",
+    "title": "Do Blueprinty Customers Generate More Patents? Estimating a Poisson Regression Model with Maximum Likelihood",
     "section": "",
-    "text": "Here is a plot:\n#| message: false\nlibrary(tidyverse) data(mtcars)\nmtcars |&gt; ggplot(aes(mpg, disp)) + geom_point(color=“dodgerblue4”, size=2)"
+    "text": "Software firms frequently market their products as tools that improve productivity, creativity, and innovation. Blueprinty is no exception. The company claims that its software helps engineering firms streamline their research and development processes and ultimately generate more approved patents.\nThis raises a natural business analytics question:\n\nDo Blueprinty customers actually produce more patents than non-customers?\n\nTo investigate this question, I estimate a Poisson regression model using maximum likelihood estimation (MLE). Poisson regression is appropriate because patent outcomes are count variables: firms can produce 0, 1, 2, or many patents, but they cannot produce negative or fractional patents.\nThe analysis proceeds in several stages. I first explore the data visually, then derive the Poisson likelihood function, estimate the model numerically using scipy.optimize, compare the results against statsmodels, and finally interpret the estimated customer effect in practical business terms."
   },
   {
-    "objectID": "projects.html",
-    "href": "projects.html",
-    "title": "My Projects",
-    "section": "",
-    "text": "Analysis of Cars\n\n\n\n\n\n\nAmelia Li\n\n\nApr 22, 2026\n\n\n\n\n\n\n\n\n\n\n\nProject 2\n\n\n\n\n\n\n\n\n\nApr 9, 2026\n\n\n\n\n\n\nNo matching items"
+    "objectID": "MLE.html#average-patent-counts",
+    "href": "MLE.html#average-patent-counts",
+    "title": "Do Blueprinty Customers Generate More Patents? Estimating a Poisson Regression Model with Maximum Likelihood",
+    "section": "Average Patent Counts",
+    "text": "Average Patent Counts\n\n\nShow Code\ngroup_means = (\n    df.groupby(\"iscustomer\")[\"patents\"]\n      .agg([\"mean\", \"median\", \"std\", \"count\"])\n      .round(2)\n)\n\ngroup_means.index = [\"Non-Customer\", \"Customer\"]\n\ngroup_means\n\n\n\n\n\n\n\n\n\nmean\nmedian\nstd\ncount\n\n\n\n\nNon-Customer\n3.47\n3.0\n2.23\n1019\n\n\nCustomer\n4.13\n4.0\n2.55\n481\n\n\n\n\n\n\n\nCustomers appear to generate more patents on average than non-customers. However, this raw comparison alone does not establish that Blueprinty causes higher innovation output. Customers may systematically differ in other ways, such as firm age or regional location.\nThis is precisely why regression modeling becomes useful."
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "About this site\n\n1 + 1\n\n[1] 2"
+    "objectID": "MLE.html#distribution-of-patent-counts",
+    "href": "MLE.html#distribution-of-patent-counts",
+    "title": "Do Blueprinty Customers Generate More Patents? Estimating a Poisson Regression Model with Maximum Likelihood",
+    "section": "Distribution of Patent Counts",
+    "text": "Distribution of Patent Counts\n\n\n\n\n\n\n\n\n\nThe patent distribution is strongly right-skewed. Most firms generate relatively few patents, while a smaller number generate substantially more. This pattern is typical for count outcomes and violates the assumptions underlying ordinary least squares regression.\nImportantly, the histogram for customers appears shifted slightly to the right, suggesting that customer firms may indeed produce more patents on average."
+  },
+  {
+    "objectID": "MLE.html#firm-age-by-customer-status",
+    "href": "MLE.html#firm-age-by-customer-status",
+    "title": "Do Blueprinty Customers Generate More Patents? Estimating a Poisson Regression Model with Maximum Likelihood",
+    "section": "Firm Age by Customer Status",
+    "text": "Firm Age by Customer Status\n\n\n\n\n\n\n\n\n\nCustomer firms appear somewhat older on average. This matters because older firms may naturally have more established research pipelines and therefore produce more patents regardless of Blueprinty usage.\nIf customer firms systematically differ from non-customers in observable characteristics, simple mean comparisons may overstate the effect of the software itself."
   }
 ]

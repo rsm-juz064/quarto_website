@@ -3,17 +3,22 @@ project:
   output-dir: docs
 
 website:
-  title: "Amelia Li"
+  title: "quarto_website"
   navbar:
     left:
       - href: index.qmd
-        text: About
+        text: Home
       - href: resume.qmd
         text: Resume
-      - href: projects.qmd
+      - href: projects.qmd  # <-- add this
         text: Projects
-      - href: posts.qmd
-        text: Blog
+      - href: ab-testing.qmd
+        text: A/B Testing
+      - href: replicate.qmd
+        text: Replication
+      - href: MLE.qmd
+        text: MLE
+
 
 format:
   html:
@@ -22,4 +27,3 @@ format:
       - brand
     css: styles.css
     toc: true
-
